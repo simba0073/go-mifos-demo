@@ -2,6 +2,7 @@ package fineract
 
 import (
 	"bytes"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	db "go-mifos-demo/internal/databases"
@@ -21,12 +22,21 @@ type Client struct {
 }
 
 func NewFineractClient() *Client {
+
+	transport := &http.Transport{
+		TLSClientConfig: &tls.Config{
+			InsecureSkipVerify: true,
+		},
+	}
+
 	return &Client{
 		BaseURL: os.Getenv("FINERACT_BASE_URL"),
 		Tenant:  os.Getenv("FINERACT_TENANT"),
 		User:    os.Getenv("FINERACT_USERNAME"),
 		Pass:    os.Getenv("FINERACT_PASSWORD"),
-		Http:    &http.Client{},
+		Http: &http.Client{
+			Transport: transport,
+		},
 	}
 }
 
